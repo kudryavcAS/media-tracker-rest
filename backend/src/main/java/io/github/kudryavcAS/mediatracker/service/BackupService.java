@@ -1,8 +1,7 @@
 package io.github.kudryavcAS.mediatracker.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.kudryavcAS.mediatracker.dto.BackupDataDto;
-import io.github.kudryavcAS.mediatracker.model.*;
+import io.github.kudryavcAS.mediatracker.model.Series;
 import io.github.kudryavcAS.mediatracker.repo.MediaItemRepository;
 import io.github.kudryavcAS.mediatracker.repo.WatchLogRepository;
 import lombok.RequiredArgsConstructor;
@@ -11,8 +10,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.List;
 
 @Slf4j
@@ -22,7 +24,7 @@ public class BackupService {
 
     private final MediaItemRepository mediaRepository;
     private final WatchLogRepository watchLogRepository;
-    private final ObjectMapper objectMapper;
+    private final JsonMapper jsonMapper;
     private final JdbcTemplate jdbcTemplate;
 
     @Transactional(readOnly = true)
@@ -57,8 +59,9 @@ public class BackupService {
                 .toList();
 
         try {
-            return objectMapper.writeValueAsBytes(new BackupDataDto(itemDtos, logDtos));
-        } catch (IOException e) {
+            return jsonMapper.writerWithDefaultPrettyPrinter()
+                    .writeValueAsBytes(new BackupDataDto(itemDtos, logDtos));
+        } catch (JacksonException e) {
             log.error("Failed to serialize backup data", e);
             throw new RuntimeException("Failed to export backup data", e);
         }
@@ -69,9 +72,9 @@ public class BackupService {
         log.info("Starting database import (full restore)...");
 
         BackupDataDto backup;
-        try {
-            backup = objectMapper.readValue(file.getInputStream(), BackupDataDto.class);
-        } catch (IOException e) {
+        try (InputStream inputStream = file.getInputStream()) {
+            backup = jsonMapper.readValue(inputStream, BackupDataDto.class);
+        } catch (IOException | JacksonException e) {
             log.error("Failed to parse backup file", e);
             throw new IllegalArgumentException("Invalid backup file format", e);
         }

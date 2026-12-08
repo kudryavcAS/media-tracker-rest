@@ -1,6 +1,6 @@
 package io.github.kudryavcAS.mediatracker.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import io.github.kudryavcAS.mediatracker.AbstractIntegrationTest;
 import io.github.kudryavcAS.mediatracker.dto.MediaItemRequest;
 import io.github.kudryavcAS.mediatracker.model.MediaFormat;
@@ -27,7 +27,7 @@ class ValidationIntegrationTest extends AbstractIntegrationTest {
     private MockMvc mockMvc;
 
     @Autowired
-    private ObjectMapper objectMapper;
+    private JsonMapper jsonMapper;
 
     @Test
     void pageSizeAboveMaxIsRejectedWith400() throws Exception {
@@ -56,13 +56,13 @@ class ValidationIntegrationTest extends AbstractIntegrationTest {
 
         String createResponseJson = mockMvc.perform(post("/api/v1/media")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(createRequest)))
+                        .content(jsonMapper.writeValueAsString(createRequest)))
                 .andExpect(status().isCreated())
                 .andReturn()
                 .getResponse()
                 .getContentAsString();
 
-        String createdId = objectMapper.readTree(createResponseJson).get("id").asText();
+        String createdId = jsonMapper.readTree(createResponseJson).get("id").asString();
 
         String futureDate = LocalDateTime.now().plusDays(1).toString();
 

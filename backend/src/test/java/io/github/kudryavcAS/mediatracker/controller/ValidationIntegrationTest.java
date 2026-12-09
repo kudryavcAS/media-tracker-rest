@@ -1,8 +1,8 @@
 package io.github.kudryavcAS.mediatracker.controller;
 
-import tools.jackson.databind.json.JsonMapper;
 import io.github.kudryavcAS.mediatracker.AbstractIntegrationTest;
 import io.github.kudryavcAS.mediatracker.dto.MediaItemRequest;
+import io.github.kudryavcAS.mediatracker.model.ContentType;
 import io.github.kudryavcAS.mediatracker.model.MediaFormat;
 import io.github.kudryavcAS.mediatracker.model.WatchStatus;
 import org.junit.jupiter.api.Test;
@@ -11,6 +11,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.time.LocalDateTime;
 
@@ -50,7 +51,7 @@ class ValidationIntegrationTest extends AbstractIntegrationTest {
     @Test
     void markingCompletedWithFutureWatchedAtIsRejectedWith400() throws Exception {
         MediaItemRequest createRequest = new MediaItemRequest(
-                "MOVIE", "Interstellar", MediaFormat.LIVE_ACTION,
+                ContentType.MOVIE, "Interstellar", MediaFormat.LIVE_ACTION,
                 2014, 169, "Christopher Nolan", WatchStatus.PLANNED, null, null
         );
 

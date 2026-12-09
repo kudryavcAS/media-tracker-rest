@@ -9,6 +9,8 @@ import io.github.kudryavcAS.mediatracker.model.MediaFormat;
 import io.github.kudryavcAS.mediatracker.model.WatchStatus;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
+import io.github.kudryavcAS.mediatracker.model.ContentType;
+import io.github.kudryavcAS.mediatracker.model.ChartGrouping;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,19 +35,19 @@ class StatsServiceIntegrationTest extends AbstractIntegrationTest {
     @Test
     void overallStatisticsExcludesArchivedItemsAndBreaksDownByFormatAndStatus() {
         MediaItemResponse movie = mediaService.createItem(new MediaItemRequest(
-                "MOVIE", "Interstellar", MediaFormat.LIVE_ACTION,
+                ContentType.MOVIE, "Interstellar", MediaFormat.LIVE_ACTION,
                 2014, 169, "Christopher Nolan", WatchStatus.PLANNED, null, null
         ));
         mediaService.markAsCompleted(movie.id(), null);
 
         MediaItemResponse anime = mediaService.createItem(new MediaItemRequest(
-                "SERIES", "Attack on Titan", MediaFormat.ANIME,
+                ContentType.SERIES, "Attack on Titan", MediaFormat.ANIME,
                 2013, 250, "Hajime Isayama", WatchStatus.PLANNED, 25, 0
         ));
         mediaService.updateSeriesProgress(anime.id(), 5, null);
 
         MediaItemResponse archivedMovie = mediaService.createItem(new MediaItemRequest(
-                "MOVIE", "Shutter Island", MediaFormat.LIVE_ACTION,
+                ContentType.MOVIE, "Shutter Island", MediaFormat.LIVE_ACTION,
                 2010, 138, "Martin Scorsese", WatchStatus.COMPLETED, null, null
         ));
         mediaService.setArchived(archivedMovie.id(), true);
@@ -73,7 +75,7 @@ class StatsServiceIntegrationTest extends AbstractIntegrationTest {
     @Test
     void chartDataIncludesArchivedLogsButLosesThemAfterHardDeleteCascade() {
         MediaItemResponse movie = mediaService.createItem(new MediaItemRequest(
-                "MOVIE", "Interstellar", MediaFormat.LIVE_ACTION,
+                ContentType.MOVIE, "Interstellar", MediaFormat.LIVE_ACTION,
                 2014, 169, "Christopher Nolan", WatchStatus.PLANNED, null, null
         ));
 
@@ -85,7 +87,7 @@ class StatsServiceIntegrationTest extends AbstractIntegrationTest {
         entityManager.clear();
 
         List<ChartDataResponse> chartBeforeDelete = statsService.getChartData(
-                LocalDate.of(2026, 7, 15), LocalDate.of(2026, 7, 15), "DAY");
+                LocalDate.of(2026, 7, 15), LocalDate.of(2026, 7, 15), ChartGrouping.DAY);
 
         assertThat(chartBeforeDelete).hasSize(1);
         assertThat(chartBeforeDelete.get(0).totalMinutes()).isEqualTo(169);
@@ -97,7 +99,7 @@ class StatsServiceIntegrationTest extends AbstractIntegrationTest {
         entityManager.clear();
 
         List<ChartDataResponse> chartAfterDelete = statsService.getChartData(
-                LocalDate.of(2026, 7, 15), LocalDate.of(2026, 7, 15), "DAY");
+                LocalDate.of(2026, 7, 15), LocalDate.of(2026, 7, 15), ChartGrouping.DAY);
 
         assertThat(chartAfterDelete).hasSize(1);
         assertThat(chartAfterDelete.get(0).totalMinutes()).isZero();
@@ -106,7 +108,7 @@ class StatsServiceIntegrationTest extends AbstractIntegrationTest {
     @Test
     void chartDataSupportsYearlyGrouping() {
         MediaItemResponse movie = mediaService.createItem(new MediaItemRequest(
-                "MOVIE", "Interstellar", MediaFormat.LIVE_ACTION,
+                ContentType.MOVIE, "Interstellar", MediaFormat.LIVE_ACTION,
                 2014, 169, "Christopher Nolan", WatchStatus.PLANNED, null, null
         ));
         mediaService.markAsCompleted(movie.id(), LocalDateTime.of(2026, 3, 10, 20, 0));
@@ -115,7 +117,7 @@ class StatsServiceIntegrationTest extends AbstractIntegrationTest {
         entityManager.clear();
 
         List<ChartDataResponse> chart = statsService.getChartData(
-                LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31), "YEAR");
+                LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31), ChartGrouping.YEAR);
 
         assertThat(chart).hasSize(1);
         assertThat(chart.get(0).watchDate()).isEqualTo("2026");

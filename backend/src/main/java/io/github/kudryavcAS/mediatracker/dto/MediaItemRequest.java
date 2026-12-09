@@ -1,5 +1,6 @@
 package io.github.kudryavcAS.mediatracker.dto;
 
+import io.github.kudryavcAS.mediatracker.model.ContentType;
 import io.github.kudryavcAS.mediatracker.model.MediaFormat;
 import io.github.kudryavcAS.mediatracker.model.WatchStatus;
 import io.github.kudryavcAS.mediatracker.util.ValidationConstants;
@@ -10,8 +11,8 @@ import jakarta.validation.constraints.NotNull;
 
 public record MediaItemRequest(
 
-        @NotBlank(message = "Content type is required (MOVIE or SERIES)")
-        String contentType,
+        @NotNull(message = "Content type is required (MOVIE or SERIES)")
+        ContentType contentType,
 
         @NotBlank(message = "Title cannot be empty")
         String title,

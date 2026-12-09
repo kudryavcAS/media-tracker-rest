@@ -27,9 +27,6 @@ public abstract class MediaItem {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    @Column(name = "content_type", insertable = false, updatable = false)
-    private String contentType;
-
     @Column(nullable = false)
     private String title;
 
@@ -49,4 +46,6 @@ public abstract class MediaItem {
 
     @Column(nullable = false)
     private boolean archived = false;
+
+    public abstract ContentType getContentType();
 }

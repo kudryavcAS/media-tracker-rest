@@ -1,5 +1,6 @@
 package io.github.kudryavcAS.mediatracker.dto;
 
+import io.github.kudryavcAS.mediatracker.model.ContentType;
 import io.github.kudryavcAS.mediatracker.model.MediaFormat;
 import io.github.kudryavcAS.mediatracker.model.WatchStatus;
 
@@ -13,7 +14,7 @@ public record BackupDataDto(
 ) {
     public record MediaItemBackupDto(
             UUID id,
-            String contentType,
+            ContentType contentType,
             String title,
             MediaFormat format,
             Integer releaseYear,

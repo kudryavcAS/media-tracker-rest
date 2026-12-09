@@ -10,4 +10,9 @@ import lombok.Setter;
 @Entity
 @DiscriminatorValue("MOVIE")
 public class Movie extends MediaItem {
+
+    @Override
+    public ContentType getContentType() {
+        return ContentType.MOVIE;
+    }
 }

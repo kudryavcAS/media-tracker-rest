@@ -3,6 +3,7 @@ package io.github.kudryavcAS.mediatracker.controller;
 import io.github.kudryavcAS.mediatracker.dto.ChartDataResponse;
 import io.github.kudryavcAS.mediatracker.dto.StatisticsResponse;
 import io.github.kudryavcAS.mediatracker.dto.WatchDetailResponse;
+import io.github.kudryavcAS.mediatracker.model.ChartGrouping;
 import io.github.kudryavcAS.mediatracker.service.StatsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -40,7 +41,7 @@ public class StatsController {
     public List<ChartDataResponse> getChartData(
             @Parameter(description = "Start date (YYYY-MM-DD)") @RequestParam LocalDate start,
             @Parameter(description = "End date (YYYY-MM-DD)") @RequestParam LocalDate end,
-            @Parameter(description = "Grouping period (DAY, WEEK, MONTH, YEAR)") @RequestParam(defaultValue = "DAY") String grouping
+            @Parameter(description = "Grouping period (DAY, WEEK, MONTH, YEAR)") @RequestParam(defaultValue = "DAY") ChartGrouping grouping
     ) {
         log.info("REST request to get chart data");
         return statsService.getChartData(start, end, grouping);
@@ -51,7 +52,7 @@ public class StatsController {
             description = "Returns specific watch logs for a given date period")
     public List<WatchDetailResponse> getWatchDetails(
             @Parameter(description = "Date key (e.g. 2026-07-15)") @RequestParam String dateKey,
-            @Parameter(description = "Grouping period (DAY, WEEK, MONTH, YEAR)") @RequestParam(defaultValue = "DAY") String grouping
+            @Parameter(description = "Grouping period (DAY, WEEK, MONTH, YEAR)") @RequestParam(defaultValue = "DAY") ChartGrouping grouping
     ) {
         log.info("REST request to get watch details");
         return statsService.getWatchDetails(dateKey, grouping);

@@ -4,6 +4,7 @@ import io.github.kudryavcAS.mediatracker.dto.MediaItemRequest;
 import io.github.kudryavcAS.mediatracker.dto.MediaItemResponse;
 import io.github.kudryavcAS.mediatracker.dto.PageResponse;
 import io.github.kudryavcAS.mediatracker.dto.WatchDetailResponse;
+import io.github.kudryavcAS.mediatracker.model.ContentType;
 import io.github.kudryavcAS.mediatracker.model.MediaFormat;
 import io.github.kudryavcAS.mediatracker.model.WatchStatus;
 import io.github.kudryavcAS.mediatracker.service.MediaService;
@@ -47,7 +48,7 @@ public class MediaController {
     @GetMapping
     @Operation(summary = "Get list of media items", description = "Returns a paginated and filtered list of movies and series")
     public PageResponse<MediaItemResponse> getItems(
-            @Parameter(description = "Filter by content type (MOVIE or SERIES)") @RequestParam(required = false) String contentType,
+            @Parameter(description = "Filter by content type (MOVIE or SERIES)") @RequestParam(required = false) ContentType contentType,
             @Parameter(description = "Filter by format (repeat param for multiple)") @RequestParam(required = false) List<MediaFormat> format,
             @Parameter(description = "Filter by status") @RequestParam(required = false) WatchStatus status,
             @Parameter(description = "Search in title or directors") @RequestParam(required = false) String query,

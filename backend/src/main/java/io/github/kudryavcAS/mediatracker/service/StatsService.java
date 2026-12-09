@@ -3,6 +3,8 @@ package io.github.kudryavcAS.mediatracker.service;
 import io.github.kudryavcAS.mediatracker.dto.ChartDataResponse;
 import io.github.kudryavcAS.mediatracker.dto.StatisticsResponse;
 import io.github.kudryavcAS.mediatracker.dto.WatchDetailResponse;
+import io.github.kudryavcAS.mediatracker.model.ChartGrouping;
+import io.github.kudryavcAS.mediatracker.model.ContentType;
 import io.github.kudryavcAS.mediatracker.model.MediaFormat;
 import io.github.kudryavcAS.mediatracker.repo.ChartDataProjection;
 import io.github.kudryavcAS.mediatracker.repo.MediaItemRepository;
@@ -44,20 +46,13 @@ public class StatsService {
     }
 
     @Transactional(readOnly = true)
-    public List<ChartDataResponse> getChartData(LocalDate start, LocalDate end, String grouping) {
+    public List<ChartDataResponse> getChartData(LocalDate start, LocalDate end, ChartGrouping grouping) {
         log.debug("Fetching chart data from {} to {} with grouping {}", start, end, grouping);
 
         LocalDateTime startTime = start.atStartOfDay();
         LocalDateTime endTime = end.atTime(23, 59, 59);
 
-        String unit = switch (grouping.toUpperCase()) {
-            case "WEEK" -> "week";
-            case "MONTH" -> "month";
-            case "YEAR" -> "year";
-            default -> "day";
-        };
-
-        List<ChartDataProjection> rawData = watchLogRepository.getActivity(startTime, endTime, unit);
+        List<ChartDataProjection> rawData = watchLogRepository.getActivity(startTime, endTime, grouping.getSqlUnit());
 
         return rawData.stream()
                 .map(d -> new ChartDataResponse(
@@ -68,16 +63,16 @@ public class StatsService {
     }
 
     @Transactional(readOnly = true)
-    public List<WatchDetailResponse> getWatchDetails(String dateKey, String grouping) {
+    public List<WatchDetailResponse> getWatchDetails(String dateKey, ChartGrouping grouping) {
         log.debug("Fetching watch details for dateKey: {}, grouping: {}", dateKey, grouping);
 
-        return watchLogRepository.findLogDetailsByDateKey(dateKey, grouping.toUpperCase())
+        return watchLogRepository.findLogDetailsByDateKey(dateKey, grouping.name())
                 .stream()
                 .map(p -> new WatchDetailResponse(
                         p.getLogId(),
                         p.getMediaItemId(),
                         p.getTitle(),
-                        p.getContentType(),
+                        ContentType.valueOf(p.getContentType()),
                         MediaFormat.valueOf(p.getFormat()),
                         p.getMinutesWatched(),
                         p.getEpisodes(),

@@ -1,5 +1,6 @@
 package io.github.kudryavcAS.mediatracker.dto;
 
+import io.github.kudryavcAS.mediatracker.model.ContentType;
 import io.github.kudryavcAS.mediatracker.model.MediaFormat;
 import io.github.kudryavcAS.mediatracker.model.WatchStatus;
 
@@ -8,7 +9,7 @@ import java.util.UUID;
 
 public record MediaItemResponse(
         UUID id,
-        String contentType,
+        ContentType contentType,
         String title,
         MediaFormat format,
         Integer releaseYear,

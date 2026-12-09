@@ -14,4 +14,9 @@ public class Series extends MediaItem {
     private Integer totalEpisodes;
 
     private Integer watchedEpisodes = 0;
+
+    @Override
+    public ContentType getContentType() {
+        return ContentType.SERIES;
+    }
 }

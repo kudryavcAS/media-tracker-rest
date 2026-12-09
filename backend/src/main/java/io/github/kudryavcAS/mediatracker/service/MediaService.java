@@ -58,7 +58,7 @@ public class MediaService {
     }
 
     @Transactional(readOnly = true)
-    public Page<MediaItemResponse> getFilteredItems(String contentType, List<MediaFormat> formats, WatchStatus status, String query, boolean archived, String sortBy, String sortDir, int page, int size) {
+    public Page<MediaItemResponse> getFilteredItems(ContentType contentType, List<MediaFormat> formats, WatchStatus status, String query, boolean archived, String sortBy, String sortDir, int page, int size) {
         log.debug("Fetching items with filters - type: {}, formats: {}, status: {}, query: '{}', archived: {}, sortBy: {}, sortDir: {}, page: {}",
                 contentType, formats, status, query, archived, sortBy, sortDir, page);
 
@@ -87,7 +87,7 @@ public class MediaService {
         MediaItem entity = mediaRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Media item not found with ID: " + id));
 
-        if (!entity.getContentType().equalsIgnoreCase(request.contentType())) {
+        if (entity.getContentType() != request.contentType()) {
             throw new IllegalArgumentException("Content type cannot be changed after creation");
         }
 
@@ -242,37 +242,29 @@ public class MediaService {
     }
 
     private static @NonNull MediaItem createEntityByType(MediaItemRequest request) {
-        MediaItem item;
-
-        if ("MOVIE".equalsIgnoreCase(request.contentType())) {
-            item = new Movie();
-        } else if ("SERIES".equalsIgnoreCase(request.contentType())) {
-            Series series = new Series();
-            series.setTotalEpisodes(request.totalEpisodes());
-            series.setWatchedEpisodes(request.watchedEpisodes() != null ? request.watchedEpisodes() : 0);
-            item = series;
-        } else {
-            throw new IllegalArgumentException("Unknown content type: " + request.contentType());
-        }
-        return item;
+        return switch (request.contentType()) {
+            case MOVIE -> new Movie();
+            case SERIES -> {
+                Series series = new Series();
+                series.setTotalEpisodes(request.totalEpisodes());
+                series.setWatchedEpisodes(request.watchedEpisodes() != null ? request.watchedEpisodes() : 0);
+                yield series;
+            }
+        };
     }
 
     private static MediaItemResponse mapToResponse(MediaItem item) {
         Integer totalEps = null;
         Integer watchedEps = null;
-        String contentType = "UNKNOWN";
 
         if (item instanceof Series series) {
-            contentType = "SERIES";
             totalEps = series.getTotalEpisodes();
             watchedEps = series.getWatchedEpisodes();
-        } else if (item instanceof Movie) {
-            contentType = "MOVIE";
         }
 
         return new MediaItemResponse(
                 item.getId(),
-                contentType,
+                item.getContentType(),
                 item.getTitle(),
                 item.getFormat(),
                 item.getReleaseYear(),

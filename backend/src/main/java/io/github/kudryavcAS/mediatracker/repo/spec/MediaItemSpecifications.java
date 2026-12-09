@@ -1,7 +1,10 @@
 package io.github.kudryavcAS.mediatracker.repo.spec;
 
+import io.github.kudryavcAS.mediatracker.model.ContentType;
 import io.github.kudryavcAS.mediatracker.model.MediaFormat;
 import io.github.kudryavcAS.mediatracker.model.MediaItem;
+import io.github.kudryavcAS.mediatracker.model.Movie;
+import io.github.kudryavcAS.mediatracker.model.Series;
 import io.github.kudryavcAS.mediatracker.model.WatchStatus;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
@@ -15,12 +18,16 @@ public final class MediaItemSpecifications {
     private MediaItemSpecifications() {
     }
 
-    public static Specification<MediaItem> withFilters(String contentType, List<MediaFormat> formats, WatchStatus status, String query, boolean archived) {
+    public static Specification<MediaItem> withFilters(ContentType contentType, List<MediaFormat> formats, WatchStatus status, String query, boolean archived) {
         return (root, criteriaQuery, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
 
-            if (StringUtils.hasText(contentType)) {
-                predicates.add(cb.equal(cb.upper(root.get("contentType")), contentType.toUpperCase()));
+            if (contentType != null) {
+                Class<? extends MediaItem> targetClass = switch (contentType) {
+                    case MOVIE -> Movie.class;
+                    case SERIES -> Series.class;
+                };
+                predicates.add(cb.equal(root.type(), targetClass));
             }
 
             if (formats != null && !formats.isEmpty()) {

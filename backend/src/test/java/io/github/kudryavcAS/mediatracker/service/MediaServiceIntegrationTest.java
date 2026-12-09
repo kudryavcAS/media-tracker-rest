@@ -7,6 +7,7 @@ import io.github.kudryavcAS.mediatracker.model.MediaFormat;
 import io.github.kudryavcAS.mediatracker.model.WatchStatus;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
+import io.github.kudryavcAS.mediatracker.model.ContentType;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -30,7 +31,7 @@ class MediaServiceIntegrationTest extends AbstractIntegrationTest {
     @Test
     void deletingMovieCascadesToItsWatchLogs() {
         MediaItemResponse created = mediaService.createItem(new MediaItemRequest(
-                "MOVIE", "Interstellar", MediaFormat.LIVE_ACTION,
+                ContentType.MOVIE, "Interstellar", MediaFormat.LIVE_ACTION,
                 2014, 169, "Christopher Nolan", WatchStatus.PLANNED, null, null
         ));
         entityManager.flush();
@@ -59,7 +60,7 @@ class MediaServiceIntegrationTest extends AbstractIntegrationTest {
     @Test
     void archivingHidesItemFromDefaultListButKeepsItAccessible() {
         MediaItemResponse created = mediaService.createItem(new MediaItemRequest(
-                "MOVIE", "Shutter Island", MediaFormat.LIVE_ACTION,
+                ContentType.MOVIE, "Shutter Island", MediaFormat.LIVE_ACTION,
                 2010, 138, "Martin Scorsese", WatchStatus.PLANNED, null, null
         ));
         entityManager.flush();
@@ -86,7 +87,7 @@ class MediaServiceIntegrationTest extends AbstractIntegrationTest {
     @Test
     void seriesProgressAccumulatesWatchedMinutesCorrectly() {
         MediaItemResponse created = mediaService.createItem(new MediaItemRequest(
-                "SERIES", "Breaking Bad", MediaFormat.LIVE_ACTION,
+                ContentType.SERIES, "Breaking Bad", MediaFormat.LIVE_ACTION,
                 2008, 600, "Vince Gilligan", WatchStatus.PLANNED, 10, 0
         ));
         entityManager.flush();

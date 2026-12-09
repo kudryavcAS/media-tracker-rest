@@ -3,6 +3,7 @@ package io.github.kudryavcAS.mediatracker.service;
 import io.github.kudryavcAS.mediatracker.AbstractIntegrationTest;
 import io.github.kudryavcAS.mediatracker.dto.MediaItemRequest;
 import io.github.kudryavcAS.mediatracker.dto.MediaItemResponse;
+import io.github.kudryavcAS.mediatracker.model.ContentType;
 import io.github.kudryavcAS.mediatracker.model.MediaFormat;
 import io.github.kudryavcAS.mediatracker.model.WatchStatus;
 import jakarta.persistence.EntityManager;
@@ -32,19 +33,19 @@ class BackupServiceIntegrationTest extends AbstractIntegrationTest {
     @Test
     void exportThenImportRestoresLibraryStateExactly() throws Exception {
         MediaItemResponse movie = mediaService.createItem(new MediaItemRequest(
-                "MOVIE", "Interstellar", MediaFormat.LIVE_ACTION,
+                ContentType.MOVIE, "Interstellar", MediaFormat.LIVE_ACTION,
                 2014, 169, "Christopher Nolan", WatchStatus.PLANNED, null, null
         ));
         mediaService.markAsCompleted(movie.id(), null);
 
         MediaItemResponse series = mediaService.createItem(new MediaItemRequest(
-                "SERIES", "Breaking Bad", MediaFormat.LIVE_ACTION,
+                ContentType.SERIES, "Breaking Bad", MediaFormat.LIVE_ACTION,
                 2008, 600, "Vince Gilligan", WatchStatus.PLANNED, 10, 0
         ));
         mediaService.updateSeriesProgress(series.id(), 3, null);
 
         MediaItemResponse archivedMovie = mediaService.createItem(new MediaItemRequest(
-                "MOVIE", "Shutter Island", MediaFormat.LIVE_ACTION,
+                ContentType.MOVIE, "Shutter Island", MediaFormat.LIVE_ACTION,
                 2010, 138, "Martin Scorsese", WatchStatus.PLANNED, null, null
         ));
         mediaService.setArchived(archivedMovie.id(), true);
@@ -97,7 +98,7 @@ class BackupServiceIntegrationTest extends AbstractIntegrationTest {
     @Test
     void importWipesExistingDataBeforeRestoring() throws Exception {
         mediaService.createItem(new MediaItemRequest(
-                "MOVIE", "One Flew Over the Cuckoo's Nest", MediaFormat.LIVE_ACTION,
+                ContentType.MOVIE, "One Flew Over the Cuckoo's Nest", MediaFormat.LIVE_ACTION,
                 1975, 135, "Miloš Forman", WatchStatus.PLANNED, null, null
         ));
 

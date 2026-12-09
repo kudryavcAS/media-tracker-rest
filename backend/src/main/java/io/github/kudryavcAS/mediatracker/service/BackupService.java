@@ -95,7 +95,7 @@ public class BackupService {
                 100,
                 (ps, dto) -> {
                     ps.setObject(1, dto.id());
-                    ps.setString(2, dto.contentType());
+                    ps.setString(2, dto.contentType().name());
                     ps.setString(3, dto.title());
                     ps.setString(4, dto.format().name());
                     ps.setObject(5, dto.releaseYear());
